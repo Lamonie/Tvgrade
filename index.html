@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Teste API TV</title>
+<style>
+body{margin:0;background:#0f0f0f;color:white;font-family:Arial;padding:16px}
+h1{font-size:22px}
+button{background:#ff0000;color:white;border:0;border-radius:20px;padding:12px 18px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:18px}
+.card{background:#1c1c1c;border-radius:14px;padding:12px}
+.card img{width:100%;border-radius:10px;background:#333}
+.card h3{font-size:15px;margin:8px 0 4px}
+.card p{font-size:12px;color:#bbb;margin:3px 0}
+</style>
+</head>
+<body>
+
+<h1>Teste API de TV grátis</h1>
+<button onclick="carregarTV()">Carregar programação dos EUA</button>
+
+<div id="resultado" class="grid"></div>
+
+<script>
+async function carregarTV(){
+  const box=document.getElementById("resultado");
+  box.innerHTML="Carregando...";
+
+  try{
+    const hoje=new Date().toISOString().split("T")[0];
+    const url=`https://api.tvmaze.com/schedule?country=US&date=${hoje}`;
+    const res=await fetch(url);
+    const dados=await res.json();
+
+    box.innerHTML=dados.slice(0,30).map(item=>{
+      const show=item.show||{};
+      const canal=show.network?.name||show.webChannel?.name||"Canal não informado";
+      const imagem=show.image?.medium||"https://via.placeholder.com/300x420?text=Sem+Imagem";
+      return `
+        <div class="card">
+          <img src="${imagem}">
+          <h3>${show.name||"Sem título"}</h3>
+          <p><b>Episódio:</b> ${item.name||"Não informado"}</p>
+          <p><b>Canal:</b> ${canal}</p>
+          <p><b>Horário:</b> ${item.airtime||"Sem horário"}</p>
+          <p><b>Data:</b> ${item.airdate||hoje}</p>
+        </div>
+      `;
+    }).join("");
+
+  }catch(e){
+    box.innerHTML="Erro ao carregar API de TV.";
+    console.error(e);
+  }
+}
+</script>
+
+</body>
+</html>
